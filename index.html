@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Society Accounts</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f4c5c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--tx:#17212b;--mu:#667482;--ac:#0f4c5c;--ac2:#e3eef1;--in:#1b7a4b;--ex:#b4362b;--bd:#dde3e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#10161b;--card:#18222a;--tx:#e8edf1;--mu:#92a0ac;--ac:#5fb4c9;--ac2:#1e3039;--in:#58c78d;--ex:#f08a7f;--bd:#27343e}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;margin:0 auto;padding-bottom:90px}
+.in{color:var(--in)}.ex{color:var(--ex)}.mu{color:var(--mu)}.r{text-align:right}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 6px}
+h1{font:600 19px/1.2 Georgia,"Iowan Old Style",serif;margin:0}h3{font:600 15px Georgia,serif;margin:18px 0 6px}
+select,input,textarea,button{font:inherit;color:var(--tx)}
+select,input,textarea{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:9px 10px;width:100%}
+header select{width:auto}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 16px;background:var(--card);border:1px solid var(--bd);border-radius:10px}
+.sum div{padding:10px 12px}.sum div+div{border-left:1px solid var(--bd)}.sum small{display:block;color:var(--mu);font-size:12px}.sum b{font-variant-numeric:tabular-nums;font-size:16px}
+nav{display:flex;gap:6px;padding:10px 16px}
+nav button{flex:1;padding:9px;border:1px solid var(--bd);background:var(--card);border-radius:8px}
+nav button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{padding:0 16px}.bar{display:flex;gap:8px;margin-bottom:8px}.bar select{width:42%}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--bd);cursor:pointer}
+.row .c{font-weight:600;font-size:14px;overflow-wrap:anywhere}.row .n{color:var(--mu);font-size:13px;overflow-wrap:anywhere}
+.row .a{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td{padding:7px 2px;border-bottom:1px solid var(--bd);vertical-align:top;overflow-wrap:anywhere}
+tr.t td{font-weight:700;border-bottom:2px solid var(--ac)}
+.btn{display:block;width:100%;padding:11px;border-radius:8px;border:1px solid var(--ac);background:var(--ac);color:#fff;margin:6px 0;text-align:center}
+.btn.o{background:transparent;color:var(--ac)}.btn.d{background:transparent;border-color:var(--ex);color:var(--ex)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+#fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:28px;border:0;background:var(--ac);color:#fff;font-size:30px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+#ov[hidden],[hidden]{display:none!important}
+#fm{background:var(--bg);width:100%;max-width:640px;border-radius:16px 16px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.seg button{padding:10px;border:1px solid var(--bd);background:var(--card);border-radius:8px}
+.seg button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;background:var(--tx);color:var(--bg);padding:11px 14px;border-radius:10px;z-index:9;text-align:center}
+pre{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:11px;overflow:auto;max-height:220px;white-space:pre}
+details{margin:8px 0}summary{color:var(--ac);padding:6px 0}ol{padding-left:18px;margin:6px 0}
+nav button{font-size:14px;padding:9px 4px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}.th{position:relative}.th img{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}
+.th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:11px;border:0;background:var(--ex);color:#fff;line-height:1}
+#vw{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:8;display:flex;align-items:center;justify-content:center}#vw img{max-width:100%;max-height:100%}
+.cr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--bd)}.cr input,.cr small{grid-column:1/3}.cr .btn{margin:0}.cr>.btn:only-of-type{grid-column:1/3}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}.tg button{padding:10px;border:1px solid var(--bd);background:var(--card);border-radius:8px}.tg button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:600}
+</style></head><body>
+<header><h1>Society accounts</h1><select id="mo"></select></header>
+<div class="sum"><div><small>Income</small><b id="si" class="in"></b></div><div><small>Expenses</small><b id="se" class="ex"></b></div><div><small>Net</small><b id="sn"></b></div></div>
+<nav><button data-t="list">Entries</button><button data-t="fl">Flats</button><button data-t="rep">Report</button><button data-t="set">Settings</button></nav>
+<main>
+<section id="list"><div class="bar"><input id="q" placeholder="Search entries"><select id="ty"><option value="">All</option><option value="expense">Expenses</option><option value="income">Income</option></select></div><div id="rows"></div></section>
+<section id="fl"></section><section id="rep"></section>
+<section id="set">
+<h3>Opening balances</h3><label for="opn">Cash and bank balance on 1 June 2026 (₹)</label><input id="opn" type="number" inputmode="decimal">
+<label for="cash0">Cash in hand at the start (₹)</label><input id="cash0" type="number" inputmode="decimal"><label for="mamt">Monthly maintenance per flat (₹)</label><input id="mamt" type="number" inputmode="decimal"><label for="flt">Flats (one per line: flat no, name, type)</label><textarea id="flt" rows="6"></textarea>
+<h3>Excel</h3><div class="two"><button class="btn o" id="imp">Import .xlsx</button><button class="btn" id="exp">Export .xlsx</button></div>
+<input id="file" type="file" accept=".xlsx,.xls" hidden>
+<p class="mu">Import reads the Expenses and Income sheets. Export gives BalanceSheet, Income, Expenses and Cash Transaction sheets. Importing the same file twice will not create duplicates.</p>
+<h3>Google Sheet</h3><label for="url">Web app URL</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec">
+<label><input id="auto" type="checkbox" style="width:auto"> Send changes to the sheet automatically</label>
+<div class="two"><button class="btn o" id="pull">Pull from sheet</button><button class="btn" id="push">Push to sheet</button></div>
+<p class="mu">Pull replaces the entries in the app with the sheet. Push replaces the sheet with the entries in the app.</p>
+<details><summary>Set up the Google Sheet link</summary><ol><li>Open your Google Sheet, then Extensions, Apps Script.</li><li>Paste the script below and save.</li><li>Deploy, New deployment, type Web app. Run as Me, access Anyone.</li><li>Copy the Web app URL into the box above.</li></ol><button class="btn o" id="cp">Copy script</button><pre id="gas"></pre></details>
+<div id="cl"></div><h3>Backup</h3><p class="mu">One file with all entries, flats, categories, settings and photos. Restoring replaces everything in the app.</p><div class="two"><button class="btn" id="bk">Save backup</button><button class="btn o" id="rst">Restore backup</button></div><input id="bfile" type="file" accept=".json,application/json" hidden><h3>Data</h3><p class="mu">Photos are saved on this device and in the backup file, but not in Excel or Google Sheet.</p><button class="btn d" id="clr">Delete all entries</button>
+</section>
+</main>
+<button id="fab" aria-label="Add entry">+</button>
+<div id="ov" hidden><div id="fm"><h3 id="ft">Add entry</h3>
+<div class="seg"><button data-y="expense">Expense</button><button data-y="income">Income</button></div>
+<label for="fd">Date</label><input id="fd" type="date">
+<div id="pr"><label for="fp" id="lp">Particulars</label><input id="fp" list="pl" autocomplete="off"><datalist id="pl"></datalist></div><div id="iv" hidden><label for="fiv">Invoice no.</label><input id="fiv"></div>
+<label for="fc" id="lc">Final category</label><select id="fc"></select>
+<div id="mf" hidden><div class="two"><div><label for="ff">Flat no</label><select id="ff"></select></div><div><label for="fmm">For month</label><input id="fmm" type="month"></div></div><div class="two"><div><label for="fnm">Name</label><input id="fnm"></div><div><label for="fty">Type</label><input id="fty" list="tl"><datalist id="tl"><option>Owner</option><option>Tenant</option></datalist></div></div><label for="fbs">Bank status</label><select id="fbs"><option>Bank Verified</option><option>Cash</option><option>Yearly Paid (pre.)</option><option>Pending</option></select></div>
+<div class="two"><div><label for="fa">Amount (₹)</label><input id="fa" type="number" inputmode="decimal"></div><div id="fxw"><label for="fx">Mode</label><select id="fx"><option>Cheque</option><option>Cash</option><option>Bank</option></select></div></div>
+<label for="fn" id="ln">Note</label><textarea id="fn" rows="2"></textarea>
+<label>Photos</label><div class="thumbs" id="th"></div><button class="btn o" id="ad">Add photo</button><input id="fi" type="file" accept="image/*" multiple hidden>
+<button class="btn" id="sv">Save entry</button><button class="btn o" id="cn">Cancel</button><button class="btn d" id="dl">Delete entry</button>
+</div></div>
+<div id="vw" hidden><img id="vi" alt=""></div>
+<div id="toast" hidden></div>
+<script>
+const GAS=`const SHEET='Entries',HEAD=['id','type','date','particulars','amount','note','mode','category','flat','name','mtype','month','bankstatus','invoice'];
+function sh_(){const s=SpreadsheetApp.getActive(),h=s.getSheetByName(SHEET)||s.insertSheet(SHEET);
+if(h.getLastRow()<1){h.appendRow(HEAD);h.setFrozenRows(1);h.getRange('C:C').setNumberFormat('@');h.getRange('L:L').setNumberFormat('@');}return h;}
+function out_(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
+function doGet(){try{const v=sh_().getDataRange().getValues(),tz=Session.getScriptTimeZone();
+const rows=v.slice(1).filter(r=>r[1]!==''&&r[4]!=='').map(r=>({id:r[0],type:r[1],
+date:r[2] instanceof Date?Utilities.formatDate(r[2],tz,'yyyy-MM-dd'):String(r[2]),particulars:r[3],amount:r[4],note:r[5],mode:r[6],category:r[7],flat:r[8],name:r[9],mtype:r[10],mm:r[11],bs:r[12],inv:r[13]}));
+return out_({ok:true,rows:rows});}catch(e){return out_({ok:false,error:String(e)});}}
+function doPost(e){try{const d=JSON.parse(e.postData.contents),h=sh_();
+h.getRange(2,1,Math.max(h.getLastRow(),2),14).clearContent();
+if(d.rows.length)h.getRange(2,1,d.rows.length,14).setValues(d.rows.map(r=>[r.id,r.type,r.date,r.particulars,r.amount,r.note,r.mode,r.category,r.flat||'',r.name||'',r.mtype||'',r.mm||'',r.bs||'',r.inv||'']));
+return out_({ok:true,count:d.rows.length});}catch(e){return out_({ok:false,error:String(e)});}}`;
+let XH=[['TO ELECTRICITY BILL EXPENSES','Electricity bill'],['TO ELECTRICAL & CLEANING MATERIALS EXPENSES','Electrical & cleaning'],['SURYAM BUILIDING COMMON EXPENSES (LIGHT BILL, FESTIVAL, WATCHMAN CABIN EXPENSE AND OTHERS)','Building common'],['TO SECURITY PERSON SALARY AND DIWALI BONUS','Security salary'],['TO SWEEPER SALARY AND DIWALI BONUS','Sweeper salary'],['TO WATCHMAN SALARY AND DIWALI BONUS','Watchman salary'],['TO LIFT AMC','Lift AMC'],['TO LIFT WORK','Lift work'],['TO CCTV MAINTENANCE','CCTV'],['TO DIWALI BONUS','Diwali bonus'],['TO OTHER','Other'],['TO MALI SALARY','Mali salary'],['TO BANK EXPENSES','Bank expenses'],['TO WATER TANK CLEANING','Water tank']];
+let IH=['BY BANK INTEREST','BY FLAT MAINTENANCE','BY LIFT MAINTAINANCE RETURN','BY SCRAPE SOLD','BY TRANSFER FEES','BY FESTIVAL EXPENSES','BY SELF DEPOSIT'];
+const DX=XH.map(a=>a.slice()),DI=IH.slice(),MAINT='BY FLAT MAINTENANCE';
+const XR=[[/COMMON|SELF/,2],[/ELECTRICITY/,0],[/FESTIVAL|WATCHMAN CABIN/,2],[/LIFT AMC|\bAMC\b/,6],[/LIFT/,7],[/CCTV/,8],[/DIWALI/,9],[/SECURITY/,3],[/SWEEPER/,4],[/WATCHMAN/,5],[/\bMALI\b/,11],[/WATER TANK/,13],[/BANK/,12],[/ELECTRIC|BULB|STATION|CLEANING/,1]];
+const K='suryam_accounts_v1',$=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const norm=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().toUpperCase();
+const mapX=s=>{s=norm(s);let h=XH.find(x=>x[0]===s);if(h)return h[0];const r=XR.find(r=>r[0].test(s));h=r&&XH.find(x=>x[0]===DX[r[1]][0]);return (h||XH.find(x=>x[0]==='TO OTHER')||XH[0])[0]};
+const mapI=s=>{s=norm(s);return IH.find(h=>h===s)||IH.find(h=>s.includes(h.slice(3)))||MAINT};
+const hs=n=>(XH.find(h=>h[0]===n)||[n,n])[1];
+let S={entries:[],opening:0,cash0:0,mamt:0,flats:null,url:'',auto:false},V={tab:'list',mo:'',ty:'',q:'',fm:'',ff:'',rp:'bs',mcm:''},fI=[],origI=[],TT,PT,editId=null,fType='expense';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const dmy=d=>d?d.split('-').reverse().join('-'):'';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const n=new Date();return n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate())};
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(TT);TT=setTimeout(()=>t.hidden=true,3500)}
+function load(){try{const r=localStorage.getItem(K);if(r){S=Object.assign(S,JSON.parse(r));if(S.xh)XH=S.xh;if(S.ih)IH=S.ih;delete S.cm;delete S.cmOpen}}catch(e){}}
+function save(noPush){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+ if(!noPush&&S.auto&&S.url){clearTimeout(PT);PT=setTimeout(()=>push(true),2000)}}
+function arm(b,fn){if(b.dataset.a){clearTimeout(b._t);delete b.dataset.a;b.textContent=b.dataset.l;fn();return}
+ b.dataset.l=b.textContent;b.dataset.a=1;b.textContent='Tap again to confirm';b._t=setTimeout(()=>{delete b.dataset.a;b.textContent=b.dataset.l},3500)}
+const sumBy=(L,t,f)=>L.filter(e=>e.type===t&&(!f||f(e))).reduce((a,e)=>a+e.amount,0);
+const DEFF=()=>{const a=[];for(let f=1;f<=13;f++)for(let n=1;n<=4;n++){if(f===9&&n===2)continue;a.push({no:String(f===9&&n===1?'901/902':f*100+n),name:'',type:''})}return a};
+const FL=()=>S.flats&&S.flats.length?S.flats:(S.flats=DEFF());
+const fillFlt=()=>{$('#flt').value=FL().map(f=>[f.no,f.name,f.type].join(', ')).join('\n')};
+const IDB=new Promise((ok,no)=>{const r=indexedDB.open('suryam_imgs',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idb=async(m,k,v)=>{const d=await IDB;return new Promise((ok,no)=>{const s=d.transaction('i',m==='get'?'readonly':'readwrite').objectStore('i'),q=m==='put'?s.put(v,k):m==='get'?s.get(k):s.delete(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+const shrink=f=>new Promise(ok=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.7))};im.src=u});
+function cats(){
+ const cnt=(t,n)=>S.entries.filter(e=>e.type===t&&e.category===n).length;
+ const blk=(k,t,A,ti)=>'<h3>'+ti+'</h3>'+A.map((a,i)=>{const n=k==='x'?a[0]:a,pr=n===MAINT||n==='TO OTHER';return '<div class="cr"><input data-n="'+k+i+'" value="'+esc(n)+'"'+(pr?' disabled':'')+'><small class="mu">'+cnt(t,n)+' entries'+(pr?' · built in':'')+'</small>'+(pr?'':'<button class="btn o" data-a="s" data-k="'+k+'" data-i="'+i+'">Save name</button><button class="btn d" data-a="d" data-k="'+k+'" data-i="'+i+'">Delete</button>')+'</div>'}).join('')+'<div class="cr"><input id="nc'+k+'" placeholder="New category name"><button class="btn" data-a="add" data-k="'+k+'">Add category</button></div>';
+ $('#cl').innerHTML=blk('x','expense',XH,'Expense categories')+blk('i','income',IH,'Income categories')}
+function catClick(e){const b=e.target.closest('button');if(!b)return;
+ const k=b.dataset.k,A=k==='x'?XH:IH,t=k==='x'?'expense':'income',nm=a=>k==='x'?a[0]:a,sv=()=>{S.xh=XH;S.ih=IH;save(true);render()};
+ if(b.dataset.a==='add'){const n=norm($('#nc'+k).value);if(!n)return toast('Enter a category name.');if(A.some(a=>nm(a)===n))return toast('That category already exists.');A.push(k==='x'?[n,n]:n);sv();return toast('Category added.')}
+ const i=+b.dataset.i,old=nm(A[i]);
+ if(b.dataset.a==='s'){const n=norm($('[data-n="'+k+i+'"]').value);if(!n)return toast('Name cannot be empty.');if(n===old)return toast('No change.');if(A.some(a=>nm(a)===n))return toast('That category already exists.');
+  S.entries.forEach(x=>{if(x.type===t&&x.category===old){x.category=n;if(t==='income')x.particulars=n}});A[i]=k==='x'?[n,n]:n;sv();return toast('Category renamed in all entries.')}
+ const c=cnt2(t,old);if(c)return toast(c+' entries use this category. Rename it, or change those entries first.');
+ arm(b,()=>{A.splice(i,1);sv();toast('Category deleted.')})}
+const cnt2=(t,n)=>S.entries.filter(e=>e.type===t&&e.category===n).length;
+const nf=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}),dd=d=>dmy(d).replace(/-/g,'.'),eom=(y,m)=>{const d=new Date(y,m,0);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const mnm=m=>new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleString('en',{month:'long',year:'numeric'});
+const crm=e=>e.category+(e.note?' – '+e.note:''),dbm=e=>e.particulars+(e.note?' ('+e.note+')':'');
+const rtog=()=>'<div class="tg"><button data-rp="bs" class="'+(V.rp==='bs'?'on':'')+'">Balance sheet</button><button data-rp="mc" class="'+(V.rp==='mc'?'on':'')+'">Monthly credit/debit</button></div>';
+function mcCalc(){const L=S.entries.slice().sort((a,b)=>a.date.localeCompare(b.date)),ms=[...new Set(L.map(e=>e.date.slice(0,7)))];let bal=+S.opening||0;
+ return{L,R:ms.map(m=>{const c=sumBy(L,'income',e=>e.date.startsWith(m)),d=sumBy(L,'expense',e=>e.date.startsWith(m)),r={m,o:bal,c,d,x:bal+c-d};bal=r.x;return r})}}
+function mcHtml(){const {L,R}=mcCalc();if(!R.length)return '<p class="mu">No entries yet.</p>';
+ if(!R.find(r=>r.m===V.mcm))V.mcm=R[R.length-1].m;const s=R.find(r=>r.m===V.mcm);
+ const rows=(t,f)=>L.filter(e=>e.type===t&&e.date.startsWith(V.mcm)).map(e=>'<div class="row" data-id="'+e.id+'"><div><div class="c">'+esc(f(e))+'</div><div class="n">'+dmy(e.date)+(e.inv?' · Invoice '+esc(e.inv):'')+'</div></div><div class="a '+(t==='income'?'in':'ex')+'">'+inr(e.amount)+'</div></div>').join('')||'<p class="mu">None this month.</p>';
+ const T=(a,b,c)=>'<tr><td>'+a+'</td><td class="r '+(c||'')+'">'+inr(b)+'</td></tr>',sc=R.reduce((a,r)=>a+r.c,0),sd=R.reduce((a,r)=>a+r.d,0);
+ return '<button class="btn" id="mcx">Export this report (.xlsx)</button><h3>Monthly summary</h3><table><tr class="mu"><td></td><td class="r">Opening</td><td class="r">Credit</td><td class="r">Debit</td><td class="r">Closing</td></tr>'+R.map(r=>'<tr><td>'+mnm(r.m).slice(0,3)+'</td><td class="r">'+nf(r.o)+'</td><td class="r in">'+nf(r.c)+'</td><td class="r ex">'+nf(r.d)+'</td><td class="r">'+nf(r.x)+'</td></tr>').join('')+'<tr class="t"><td>All</td><td class="r">'+nf(R[0].o)+'</td><td class="r in">'+nf(sc)+'</td><td class="r ex">'+nf(sd)+'</td><td class="r">'+nf(R[R.length-1].x)+'</td></tr></table>'
+ +'<div class="bar" style="margin-top:18px"><select id="mcm">'+R.map(r=>'<option value="'+r.m+'"'+(r.m===V.mcm?' selected':'')+'>'+mnm(r.m)+'</option>').join('')+'</select></div>'
+ +'<table>'+T('Opening balance',s.o)+'</table><h3>Credit</h3>'+rows('income',crm)+'<table>'+T('Total credit (with opening)',s.o+s.c,'in')+'</table><h3>Debit</h3>'+rows('expense',dbm)+'<table>'+T('Total debit',s.d,'ex')+'<tr class="t"><td>Closing balance</td><td class="r">'+inr(s.x)+'</td></tr></table>'}
+function mcExport(wb,add){const {L,R}=mcCalc();if(!R.length)return false;
+ const sc=R.reduce((a,r)=>a+r.c,0),sm=[['SURYAM RESIDENCY — MONTHLY CREDIT AND DEBIT SUMMARY'],[],['Month','Opening Balance (₹)','New Contributions / Receipts (₹)','Total Credit Available (₹)','Total Expenses / Debit (₹)','Closing Balance (₹)','Notes']];
+ R.forEach(r=>sm.push([mnm(r.m),r.o,r.c,r.o+r.c,r.d,r.x,'']));sm.push(['Overall',R[0].o,sc,R[0].o+sc,R.reduce((a,r)=>a+r.d,0),R[R.length-1].x,'Net closing balance']);
+ add(XLSX.utils.aoa_to_sheet(sm),[24,20,30,26,26,20,30],'Summary');
+ R.forEach(r=>{const y=+r.m.slice(0,4),mo=+r.m.slice(5),pe=eom(y,mo-1),cr=[{date:pe,amount:r.o,category:'Balance available as on '+dd(pe)}].concat(L.filter(e=>e.type==='income'&&e.date.startsWith(r.m))),db=L.filter(e=>e.type==='expense'&&e.date.startsWith(r.m)),n=Math.max(cr.length,db.length);
+  const w=[['SURYAM RESIDENCY — '+mnm(r.m).toUpperCase()],['Balance available as on '+dd(pe)+':','','','','',r.o],[],['CREDIT','','','','DEBIT'],['Sr. No.','Date','Credit (₹)','Remarks','Date','Debit (₹)','Invoice No.','Remarks']];
+  for(let k=0;k<n;k++){const c=cr[k]||{},d=db[k]||{};w.push([k&&c.date?k:'',c.date?dd(c.date):'',c.amount||'',c.date?(k?crm(c):c.category):'',d.date?dd(d.date):'',d.amount||'',d.inv||'',d.date?dbm(d):''])}
+  w.push(['','',{t:'n',f:'SUM(C6:C'+(5+n)+')'},'Total Credit','',{t:'n',f:'SUM(F6:F'+(5+n)+')'},'','Total Debit'],[],['Balance available as on '+dd(eom(y,mo))+':','','','','',{t:'n',f:'C'+(6+n)+'-F'+(6+n)}]);
+  add(XLSX.utils.aoa_to_sheet(w),[10,12,14,44,12,14,12,50],mnm(r.m))});return true}
+function exportMc(){if(typeof XLSX==='undefined')return toast('Excel library did not load. Connect to the internet and reopen the app.');
+ const wb=XLSX.utils.book_new();if(!mcExport(wb,(ws,w,n)=>{ws['!cols']=w.map(c=>({wch:c}));XLSX.utils.book_append_sheet(wb,ws,n)}))return toast('No entries to report yet.');
+ XLSX.writeFile(wb,'Monthly_Credit_Debit_'+today()+'.xlsx');toast('Report exported.')}
+function mtog(){$('#mf').hidden=!(fType==='income'&&$('#fc').value==='BY FLAT MAINTENANCE')}
+function ffill(){const f=FL().find(x=>x.no===$('#ff').value);if(f){$('#fnm').value=f.name;$('#fty').value=f.type}}
+function thumbs(){$('#th').innerHTML=fI.map((f,n)=>'<div class="th"><img data-v="'+n+'" src="'+f.d+'" alt="Photo"><button data-x="'+n+'">×</button></div>').join('')}
+function flats(){
+ const ms=[...new Set(S.entries.filter(e=>e.flat).map(e=>e.mm))].sort();
+ if(!V.fm)V.fm=ms[ms.length-1]||today().slice(0,7);
+ const L=FL(),P={};S.entries.filter(e=>e.flat&&e.mm===V.fm).forEach(e=>P[e.flat]=e);
+ const ok=f=>P[f.no]&&P[f.no].bs!=='Pending',paid=L.filter(ok),col=paid.reduce((a,f)=>a+P[f.no].amount,0),sh=L.filter(f=>!V.ff||(V.ff==='paid')===!!ok(f));
+ $('#fl').innerHTML='<div class="bar"><input id="fmo" type="month" value="'+V.fm+'"><select id="ffl"><option value="">All</option><option value="paid"'+(V.ff==='paid'?' selected':'')+'>Paid</option><option value="pend"'+(V.ff==='pend'?' selected':'')+'>Pending</option></select></div><p class="mu">Paid '+paid.length+' of '+L.length+' · Collected '+inr(col)+'</p>'+sh.map(f=>{const p=P[f.no];return '<div class="row" data-f="'+esc(f.no)+'"><div><div class="c">Flat '+esc(f.no)+(f.name?' · '+esc(f.name):'')+'</div><div class="n">'+(p?esc(p.bs)+' · '+esc(p.mode)+' · '+dmy(p.date)+(p.imgs&&p.imgs.length?' · 📎':''):'Not paid')+'</div></div><div class="a '+(ok(f)?'in':'ex')+'">'+(p?inr(p.amount):'Pending')+'</div></div>'}).join('')}
+function render(){
+ const ms=[...new Set(S.entries.map(e=>e.date.slice(0,7)))].sort();
+ if(V.mo&&!ms.includes(V.mo))V.mo='';
+ $('#mo').innerHTML='<option value="">All months</option>'+ms.map(m=>'<option value="'+m+'">'+new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleString('en',{month:'short',year:'numeric'})+'</option>').join('');
+ $('#mo').value=V.mo;
+ const base=S.entries.filter(e=>!V.mo||e.date.startsWith(V.mo)),i=sumBy(base,'income'),x=sumBy(base,'expense');
+ $('#si').textContent=inr(i);$('#se').textContent=inr(x);$('#sn').textContent=inr(i-x);
+ $('#pl').innerHTML=[...new Set(S.entries.filter(e=>e.type==='expense').map(e=>e.particulars))].sort().map(c=>'<option value="'+esc(c)+'">').join('');
+ const q=V.q.toLowerCase(),L=base.filter(e=>(!V.ty||e.type===V.ty)&&(!q||(e.particulars+' '+e.category+' '+e.note).toLowerCase().includes(q))).sort((a,b)=>b.date.localeCompare(a.date));
+ $('#rows').innerHTML=L.length?L.map(e=>'<div class="row" data-id="'+e.id+'"><div><div class="c">'+esc(e.type==='income'?e.category+(e.flat?' · Flat '+e.flat:''):e.particulars)+(e.imgs&&e.imgs.length?' 📎':'')+'</div><div class="n">'+dmy(e.date)+' · '+esc(e.mode)+(e.type==='expense'?' · '+esc(hs(e.category)):'')+(e.note?' · '+esc(e.note):'')+'</div></div><div class="a '+(e.type==='income'?'in':'ex')+'">'+(e.type==='income'?'+':'−')+inr(e.amount)+'</div></div>').join(''):'<p class="mu">No entries here yet. Tap + to add one, or import your Excel file in Settings.</p>';
+ report(base,i,x);flats();cats();tabs();
+}
+function report(base,i,x){
+ const row=(n,a,c)=>'<tr><td>'+esc(n)+'</td><td class="r '+(c||'')+'">'+inr(a)+'</td></tr>',tot=(n,a,c)=>'<tr class="t"><td>'+n+'</td><td class="r '+c+'">'+inr(a)+'</td></tr>';
+ const cashX=sumBy(base,'expense',e=>e.mode==='Cash'),cashI=sumBy(base,'income',e=>e.mode==='Cash');
+ const bs='<h3>Expenses</h3><table>'+XH.map(h=>row(h[0],sumBy(base,'expense',e=>e.category===h[0]))).join('')+tot('Total expenses',x,'ex')+'</table>'
+ +'<h3>Income</h3><table>'+IH.map(h=>row(h,sumBy(base,'income',e=>e.category===h))).join('')+tot('Total income',i,'in')+'</table>'
+ +'<h3>Result</h3><table>'+tot(i>=x?'Net surplus':'By net loss',Math.abs(i-x),i>=x?'in':'ex')+'</table>'
+ +(V.mo?'':'<h3>Balance</h3><table>'+row('Cash and bank balance on 1 June 2026',S.opening)+row('Add: income',i)+row('Less: expenses',x)+tot('Cash and bank balance now',+S.opening+i-x,'')+'</table>')
+ +'<h3>Cash transaction</h3><table>'+row('Cheque and bank expenses',x-cashX)+row('Cash expenses',cashX)+row('Cash income',cashI)+(V.mo?'':tot('Cash in hand',+S.cash0+cashI-cashX,''))+'</table>';
+ $('#rep').innerHTML=rtog()+(V.rp==='mc'?mcHtml():bs);
+}
+function tabs(){['list','fl','rep','set'].forEach(t=>$('#'+t).hidden=V.tab!==t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===V.tab));$('#fab').hidden=V.tab!=='list'}
+function setType(t,cat){fType=t;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.y===t));
+ const ex=t==='expense',o=ex?XH.map(h=>h[0]):IH.slice();if(cat&&!o.includes(cat))o.push(cat);
+ $('#pr').hidden=!ex;$('#lc').textContent=ex?'Final category':'Details';$('#ln').textContent=ex?'Note':'Note (flat no or anything else)';
+ $('#fc').innerHTML=o.map(c=>'<option value="'+esc(c)+'">'+esc(ex?hs(c):c)+'</option>').join('');if(cat)$('#fc').value=cat;mtog();$('#iv').hidden=!ex}
+async function openForm(id,pre){editId=id||null;
+ const e=Object.assign({type:fType,date:today(),particulars:'',category:'',amount:'',mode:fType==='income'?'Bank':'Cheque',note:'',flat:'',name:'',mtype:'',mm:'',bs:'Bank Verified',imgs:[]},S.entries.find(x=>x.id===id)||pre||{});
+ setType(e.type,e.category);$('#ft').textContent=id?'Edit entry':'Add entry';$('#fd').value=e.date;$('#fp').value=e.particulars;$('#fa').value=e.amount;$('#fx').value=e.mode;$('#fn').value=e.note;$('#fiv').value=e.inv||'';
+ $('#ff').innerHTML=FL().map(f=>'<option>'+esc(f.no)+'</option>').join('');$('#ff').value=e.flat||FL()[0].no;$('#fmm').value=e.mm||e.date.slice(0,7);$('#fnm').value=e.name;$('#fty').value=e.mtype;$('#fbs').value=e.bs||'Bank Verified';
+ if(!e.name)ffill();mtog();$('#dl').hidden=!id;fI=[];origI=(e.imgs||[]).slice();
+ for(const k of origI){try{fI.push({k,d:await idb('get',k)})}catch(x){}}
+ thumbs();$('#ov').hidden=false}
+async function saveForm(){
+ const a=parseFloat($('#fa').value),d=$('#fd').value,c=$('#fc').value,mt=fType==='income'&&c==='BY FLAT MAINTENANCE',p=fType==='expense'?$('#fp').value.trim():c;
+ if(!(a>0)||!d||!p)return toast('Enter a date, particulars and amount.');
+ const id=editId||uid(),o={id,type:fType,date:d,particulars:p,category:c,amount:a,mode:$('#fx').value,note:$('#fn').value.trim(),inv:fType==='expense'?$('#fiv').value.trim():'',imgs:[]};
+ if(mt){o.flat=$('#ff').value;o.name=$('#fnm').value.trim();o.mtype=$('#fty').value.trim();o.mm=$('#fmm').value||d.slice(0,7);o.bs=$('#fbs').value;if(!o.note)o.note=o.flat;
+  const f=FL().find(x=>x.no===o.flat);if(f){f.name=o.name;f.type=o.mtype;fillFlt()}}
+ try{for(const f of fI){if(!f.k)f.k=id+'-'+uid();await idb('put',f.k,f.d);o.imgs.push(f.k)}
+  for(const k of origI)if(!o.imgs.includes(k))await idb('del',k)}catch(e){toast('Photos could not be saved on this device.')}
+ const k=S.entries.findIndex(x=>x.id===editId);if(k>=0)S.entries[k]=o;else S.entries.push(o);
+ save();$('#ov').hidden=true;render();toast('Entry saved.')}
+function pd(v){let y,m,d;
+ if(typeof v==='number'){const t=new Date(Math.round(v)*864e5+Date.UTC(1899,11,30));y=t.getUTCFullYear();m=t.getUTCMonth()+1;d=t.getUTCDate();
+  if(y===2026&&m<6&&d>5&&d<13){const z=m;m=d;d=z}}
+ else if(typeof v==='string'){v=v.trim();let a=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/),b=v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if(a){d=+a[1];m=+a[2];y=+a[3]}else if(b){y=+b[1];m=+b[2];d=+b[3]}else return ''}
+ else return '';
+ if(y<2000)y=2026;if(m<1||m>12||d<1||d>31)return '';return y+'-'+pad(m)+'-'+pad(d)}
+const modeOf=s=>{s=String(s||'').toLowerCase();return s.includes('cash')?'Cash':s.includes('cheq')?'Cheque':'Bank'};
+const clean=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+function importXlsx(f){
+ if(typeof XLSX==='undefined')return toast('Excel library did not load. Connect to the internet and reopen the app.');
+ const fr=new FileReader();fr.onload=()=>{try{
+  const wb=XLSX.read(fr.result,{type:'array'}),key=e=>e.flat?[e.flat,e.mm,e.amount].join('|'):[e.type,e.date,e.particulars,e.amount,e.note].join('|'),have=new Set(S.entries.map(key));let add=0,skip=0;
+  wb.SheetNames.forEach(n=>{
+   if(/^maint/i.test(n)){const rows=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),m0=pd(rows[0]&&rows[0][2]);
+    rows.slice(2).forEach(r=>{const no=clean(r[1]);if(!no)return;const f=FL().find(x=>x.no===no);if(f){if(clean(r[2]))f.name=clean(r[2]);if(clean(r[3]))f.type=clean(r[3])}
+     const a=parseFloat(r[4]),d=pd(r[0])||m0;if(!(a>0)||!d)return;
+     const e={id:uid(),type:'income',date:d,particulars:MAINT,category:MAINT,amount:a,mode:modeOf(r[5]),note:clean(r[6])||no,flat:no,name:clean(r[2]),mtype:clean(r[3]),mm:(m0||d).slice(0,7),bs:clean(r[7])||'Bank Verified',imgs:[]};
+     if(have.has(key(e)))return;have.add(key(e));S.entries.push(e);add++});return}
+   const t=/^expens/i.test(n)?'expense':/^income/i.test(n)?'income':null;if(!t)return;
+   XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).forEach(r=>{
+    const a=parseFloat(r[2]);if(!(a>0))return;const d=pd(r[0]),p=clean(r[1]);
+    if(!d||!p){skip++;return}
+    const ex=t==='expense',e={id:uid(),type:t,imgs:[],date:d,particulars:p,amount:a,note:clean(r[3]),mode:ex?modeOf(r[4]):'Bank',category:ex?mapX(r[5]||p.replace(/-\d+\s*$/,'')):mapI(p)};
+    if(have.has(key(e)))return;have.add(key(e));S.entries.push(e);add++})});
+  save();fillFlt();render();toast('Imported '+add+' entries'+(skip?', skipped '+skip+' without a date.':'.'))}catch(e){toast('Could not read this file: '+e.message)}};
+ fr.readAsArrayBuffer(f)}
+function exportXlsx(){
+ if(typeof XLSX==='undefined')return toast('Excel library did not load. Connect to the internet and reopen the app.');
+ const wb=XLSX.utils.book_new(),by=(a,b)=>a.date.localeCompare(b.date),E=S.entries,X=E.filter(e=>e.type==='expense').sort(by),N=E.filter(e=>e.type==='income').sort(by);
+ const add=(ws,w,name)=>{ws['!cols']=w.map(c=>({wch:c}));XLSX.utils.book_append_sheet(wb,ws,name)};
+ const tot=(ws,n,l)=>XLSX.utils.sheet_add_aoa(ws,[[l,'',{t:'n',f:'SUM(C2:C'+(n+1)+')'}]],{origin:-1});
+ const x=sumBy(E,'expense'),i=sumBy(E,'income'),cx=sumBy(E,'expense',e=>e.mode==='Cash'),ci=sumBy(E,'income',e=>e.mode==='Cash');
+ const b=[['SURYAM RESIDENCY BUILDING - B2'],['INCOME & EXPENDITURE A/C'],['Particulars','Amount (Rs.)','Particulars','Amount (Rs.)']];
+ for(let k=0;k<Math.max(XH.length,IH.length);k++)b.push([XH[k]?XH[k][0]:'',XH[k]?sumBy(E,'expense',e=>e.category===XH[k][0]):'',IH[k]||'',IH[k]?sumBy(E,'income',e=>e.category===IH[k]):'']);
+ b.push(['TOTAL EXPENSES',x,'TOTAL INCOME',i],[],[i>=x?'NET SURPLUS':'BY NET LOSS',Math.abs(i-x)],[],['CASH & BANK BALANCE AS ON 1.06.2026',+S.opening],['ADD : Income',i],['LESS : Expenses',x],['CASH & BANK BALANCE NOW',+S.opening+i-x]);
+ add(XLSX.utils.aoa_to_sheet(b),[62,16,32,16],'BalanceSheet');
+ let ws=XLSX.utils.aoa_to_sheet([['Date','Details','Amount','Note (Flat No or anything else)','Mode']].concat(N.map(e=>[dmy(e.date),e.category,e.amount,e.note,e.mode])));
+ tot(ws,N.length,'TOTAL INCOME');add(ws,[12,34,12,40,10],'Income');
+ ws=XLSX.utils.aoa_to_sheet([['DATE','PARTICULARS','AMOUNT','NOTE','MODE','Final Category']].concat(X.map(e=>[dmy(e.date),e.particulars,e.amount,e.note,e.mode,e.category])));
+ tot(ws,X.length,'TOTAL EXPENSES');add(ws,[12,40,12,50,10,50],'Expenses');
+ const CH=X.filter(e=>e.mode!=='Cash'),CA=X.filter(e=>e.mode==='Cash'),c=[['DATE','EXPENSES (Cheque)','AMOUNT','COMMENT','','DATE','EXPENSES (Cash)','AMOUNT','COMMENT']];
+ for(let k=0;k<Math.max(CH.length,CA.length);k++){const p=CH[k]||{},q=CA[k]||{};c.push([dmy(p.date),p.particulars||'',p.amount||'',p.note||'','',dmy(q.date),q.particulars||'',q.amount||'',q.note||''])}
+ c.push(['','TOTAL EXPENSES',x-cx,'','','','TOTAL EXPENSES',cx],[],['','','','','','','CASH Opening in Hand',+S.cash0],['','','','','','','INCOME (Cash)',ci],['','','','','','','EXPENSES (Cash)',cx],['','','','','','','BALANCE (Cash On Hand)',+S.cash0+ci-cx]);
+ add(XLSX.utils.aoa_to_sheet(c),[12,40,12,40,3,12,40,12,40],'Cash Transaction');
+ [...new Set(E.filter(e=>e.flat).map(e=>e.mm))].sort().forEach(m=>{const P={};E.filter(e=>e.flat&&e.mm===m).forEach(e=>P[e.flat]=e);
+ const L=[[new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleString('en',{month:'long',year:'numeric'})],['DATE','Flat No','Name','Type','Amount','Mode','Details','Bank Status']];
+ FL().forEach(f=>{const q=P[f.no];L.push([q?dmy(q.date):'',f.no,(q&&q.name)||f.name,(q&&q.mtype)||f.type,q?q.amount:'',q?q.mode:'',q?q.note:'',q?q.bs:'Pending'])});
+ L.push(['','','','TOTAL',{t:'n',f:'SUM(E3:E'+L.length+')'}]);add(XLSX.utils.aoa_to_sheet(L),[12,10,24,12,12,10,30,18],'Maintenance-'+m)});
+ XLSX.writeFile(wb,'Suryam_Accounts_'+today()+'.xlsx');toast('Excel file exported.')}
+async function gs(post){const r=await fetch(post?S.url:S.url+(S.url.includes('?')?'&':'?')+'action=get',post?{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(post)}:{});const j=await r.json();if(!j.ok)throw new Error(j.error||'Unexpected reply');return j}
+async function pull(){if(!S.url)return toast('Add the Web app URL first.');
+ try{toast('Pulling…');const j=await gs();
+  S.entries=j.rows.map(r=>{const inc=String(r.type).toLowerCase().startsWith('inc'),p=clean(r.particulars||r.category);return{id:r.id||uid(),type:inc?'income':'expense',date:pd(r.date),particulars:p,category:inc?mapI(r.category||p):mapX(r.category||p),amount:parseFloat(r.amount),note:clean(r.note),mode:modeOf(r.mode),flat:clean(r.flat),name:clean(r.name),mtype:clean(r.mtype),mm:clean(r.mm),bs:clean(r.bs)||'Bank Verified',inv:clean(r.inv),imgs:(S.entries.find(x=>x.id===r.id)||{}).imgs||[]}}).filter(e=>e.date&&e.particulars&&e.amount>0);
+  save(true);render();toast('Pulled '+S.entries.length+' entries from the sheet.')}catch(e){toast('Pull failed: '+e.message)}}
+async function push(q){if(!S.url)return toast('Add the Web app URL first.');
+ try{if(!q)toast('Pushing…');const j=await gs({action:'replace',rows:S.entries});toast('Sheet updated with '+j.count+' entries.')}catch(e){toast('Push failed: '+e.message)}}
+async function backup(){
+ try{const im={};for(const e of S.entries)for(const k of e.imgs||[]){try{im[k]=await idb('get',k)}catch(x){}}
+  const b=new Blob([JSON.stringify({app:'suryam-accounts',v:1,at:new Date().toISOString(),state:S,imgs:im})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='Suryam_Backup_'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast('Backup saved: '+S.entries.length+' entries, '+Object.keys(im).length+' photos.')}catch(e){toast('Backup failed: '+e.message)}}
+function restore(f){const fr=new FileReader();fr.onload=async()=>{try{
+ const j=JSON.parse(fr.result);if(j.app!=='suryam-accounts'||!j.state||!Array.isArray(j.state.entries))throw new Error('this is not a backup file');
+ S=Object.assign({entries:[],opening:0,cash0:0,mamt:0,flats:null,url:'',auto:false},j.state);XH=S.xh||DX.map(a=>a.slice());IH=S.ih||DI.slice();
+ for(const k in (j.imgs||{}))await idb('put',k,j.imgs[k]);
+ V.fm='';save(true);$('#opn').value=S.opening||'';$('#cash0').value=S.cash0||'';$('#mamt').value=S.mamt||'';$('#url').value=S.url;$('#auto').checked=S.auto;fillFlt();render();
+ toast('Restored '+S.entries.length+' entries.')}catch(e){toast('Restore failed: '+e.message)}};fr.readAsText(f)}
+function bind(){
+ $('#rep').onclick=e=>{const b=e.target.closest('[data-rp]');if(b){V.rp=b.dataset.rp;render();return}if(e.target.id==='mcx')return exportMc();const r=e.target.closest('.row');if(r)openForm(r.dataset.id)};
+ $('#rep').onchange=e=>{if(e.target.id==='mcm'){V.mcm=e.target.value;render()}};
+ $('#bk').onclick=backup;$('#rst').onclick=e=>arm(e.target,()=>$('#bfile').click());$('#bfile').onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value=''};
+ $('#cl').onclick=catClick;
+ $('#ff').onchange=ffill;$('#fc').onchange=mtog;$('#ad').onclick=()=>$('#fi').click();
+ $('#fi').onchange=async e=>{for(const f of e.target.files)fI.push({k:'',d:await shrink(f)});e.target.value='';thumbs()};
+ $('#th').onclick=e=>{const x=e.target.dataset.x,v=e.target.dataset.v;if(x!=null){fI.splice(+x,1);thumbs()}else if(v!=null){$('#vi').src=fI[+v].d;$('#vw').hidden=false}};
+ $('#vw').onclick=()=>$('#vw').hidden=true;
+ $('#fl').onchange=e=>{if(e.target.id==='fmo'){V.fm=e.target.value||V.fm;flats()}if(e.target.id==='ffl'){V.ff=e.target.value;flats()}};
+ $('#fl').onclick=e=>{const r=e.target.closest('.row');if(!r)return;const no=r.dataset.f,p=S.entries.find(x=>x.flat===no&&x.mm===V.fm),f=FL().find(x=>x.no===no);
+  if(p)openForm(p.id);else openForm(null,{type:'income',category:MAINT,particulars:MAINT,amount:S.mamt||'',mode:'Bank',flat:no,name:f.name,mtype:f.type,mm:V.fm,bs:'Bank Verified'})};
+ $('#mamt').oninput=e=>{S.mamt=parseFloat(e.target.value)||0;save(true)};
+ $('#flt').onchange=e=>{const L=e.target.value.split('\n').map(s=>s.split(',').map(clean)).filter(a=>a[0]).map(a=>({no:a[0],name:a[1]||'',type:a[2]||''}));if(L.length){S.flats=L;save(true);render()}};
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{V.tab=b.dataset.t;tabs()});
+ $('#mo').onchange=e=>{V.mo=e.target.value;render()};$('#ty').onchange=e=>{V.ty=e.target.value;render()};$('#q').oninput=e=>{V.q=e.target.value;render()};
+ $('#rows').onclick=e=>{const r=e.target.closest('.row');if(r)openForm(r.dataset.id)};
+ $('#fab').onclick=()=>openForm();$('#cn').onclick=()=>$('#ov').hidden=true;$('#sv').onclick=saveForm;
+ $('#dl').onclick=e=>arm(e.target,()=>{origI.forEach(k=>idb('del',k).catch(()=>{}));S.entries=S.entries.filter(x=>x.id!==editId);save();$('#ov').hidden=true;render();toast('Entry deleted.')});
+ document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{setType(b.dataset.y);$('#fx').value=b.dataset.y==='income'?'Bank':'Cheque'});
+ $('#opn').oninput=e=>{S.opening=parseFloat(e.target.value)||0;save(true);render()};$('#cash0').oninput=e=>{S.cash0=parseFloat(e.target.value)||0;save(true);render()};
+ $('#url').onchange=e=>{S.url=e.target.value.trim();save(true)};$('#auto').onchange=e=>{S.auto=e.target.checked;save(true)};
+ $('#imp').onclick=()=>$('#file').click();$('#file').onchange=e=>{if(e.target.files[0])importXlsx(e.target.files[0]);e.target.value=''};
+ $('#exp').onclick=exportXlsx;$('#pull').onclick=pull;$('#push').onclick=()=>push();
+ $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(GAS);toast('Script copied.')}catch(e){const r=document.createRange();r.selectNodeContents($('#gas'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Selected. Use Copy from your phone menu.')}};
+ $('#clr').onclick=e=>arm(e.target,()=>{S.entries.forEach(x=>(x.imgs||[]).forEach(k=>idb('del',k).catch(()=>{})));S.entries=[];save();render();toast('All entries deleted.')});
+}
+load();$('#gas').textContent=GAS;$('#opn').value=S.opening||'';$('#cash0').value=S.cash0||'';$('#mamt').value=S.mamt||'';fillFlt();$('#url').value=S.url;$('#auto').checked=S.auto;bind();render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
